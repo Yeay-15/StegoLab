@@ -2,12 +2,20 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
+const syncThemeToggle = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    document.querySelectorAll('[data-theme-toggle]').forEach((el) => el.setAttribute('aria-checked', String(isDark)));
+};
+
 window.toggleTheme = function () {
     const isDark = document.documentElement.classList.toggle('dark');
     try {
         localStorage.setItem('stegolab-theme', isDark ? 'dark' : 'light');
     } catch (e) { /* storage unavailable (shared hosting) — theme still toggles for this page */ }
+    syncThemeToggle();
 };
+
+syncThemeToggle();
 
 // Custom dropdown logic for <x-select-dropdown>: wraps the native <select>
 // (kept in the DOM and in sync) so form submission/validation is unchanged.
