@@ -3,24 +3,26 @@
 <h1 class="flex items-center gap-2.5 text-2xl font-bold tracking-tight"><x-icon name="clock" class="h-6 w-6 shrink-0 text-indigo-600 dark:text-indigo-400" /> Riwayat Simulasi</h1>
 <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Log dari <code class="rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">stego_logs</code> - tanpa kunci/passphrase/pesan.</p>
 
-<div class="mt-5 flex flex-wrap items-end gap-x-3 gap-y-3">
-    <form method="GET" class="flex flex-wrap items-end gap-x-3 gap-y-3">
-        <div class="flex w-44 flex-col gap-1.5">
+<div class="mt-5 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+    <form method="GET" class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <div class="flex w-full flex-col gap-1.5 sm:w-44">
             <label for="filter-profile" class="block text-xs font-semibold leading-none text-slate-600 dark:text-slate-300">Profil</label>
             <x-select-dropdown name="profile" id="filter-profile" placeholder="Semua">
                 <option value="">Semua</option><option value="modern" @selected(request('profile') === 'modern')>modern</option><option value="session" @selected(request('profile') === 'session')>session</option><option value="edu" @selected(request('profile') === 'edu')>edu</option>
             </x-select-dropdown>
         </div>
-        <div class="flex w-44 flex-col gap-1.5">
+        <div class="flex w-full flex-col gap-1.5 sm:w-44">
             <label for="filter-status" class="block text-xs font-semibold leading-none text-slate-600 dark:text-slate-300">Status</label>
             <x-select-dropdown name="status" id="filter-status" placeholder="Semua">
                 <option value="">Semua</option><option value="success" @selected(request('status') === 'success')>success</option><option value="verified" @selected(request('status') === 'verified')>verified</option><option value="rejected" @selected(request('status') === 'rejected')>rejected</option>
             </x-select-dropdown>
         </div>
-        <button class="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-200 px-4 text-sm font-semibold leading-snug text-slate-800 transition hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"><x-icon name="funnel" class="h-4 w-4 shrink-0" /> Filter</button>
-        <a href="{{ route('history.export', request()->only(['profile','status'])) }}" class="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-200 px-4 text-sm font-semibold leading-snug text-slate-800 transition hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"><x-icon name="arrow-down-tray" class="h-4 w-4 shrink-0" /> Export CSV</a>
+        <div class="flex gap-2">
+            <button class="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-200 px-4 text-sm font-semibold leading-snug text-slate-800 transition hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 sm:flex-none"><x-icon name="funnel" class="h-4 w-4 shrink-0" /> Filter</button>
+            <a href="{{ route('history.export', request()->only(['profile','status'])) }}" class="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-200 px-4 text-sm font-semibold leading-snug text-slate-800 transition hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 sm:flex-none"><x-icon name="arrow-down-tray" class="h-4 w-4 shrink-0" /> Export CSV</a>
+        </div>
     </form>
-    <div x-data="{ confirmOpen: false, deleting: false, closeModal() { if (! this.confirmOpen) return; this.confirmOpen = false; document.getElementById('delete-history-trigger')?.focus(); } }" class="ml-auto shrink-0 whitespace-nowrap pb-4">
+    <div x-data="{ confirmOpen: false, deleting: false, closeModal() { if (! this.confirmOpen) return; this.confirmOpen = false; document.getElementById('delete-history-trigger')?.focus(); } }" class="shrink-0 self-end whitespace-nowrap lg:ml-auto lg:pb-4">
         <button type="button" id="delete-history-trigger" @click="confirmOpen = true; $nextTick(() => document.getElementById('cancel-delete-history')?.focus())" class="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700 hover:text-rose-600 dark:text-rose-300 dark:hover:text-rose-200"><x-icon name="trash" class="h-4 w-4 shrink-0" /> Hapus semua riwayat</button>
 
         <form id="delete-history-form" method="POST" action="{{ route('history.destroy') }}" class="hidden" @submit="deleting = true">
@@ -50,6 +52,9 @@
     </div>
 </div>
 
+@if ($logs->isEmpty())
+<div class="mt-5 rounded-[1.75rem] border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400 dark:shadow-none">Belum ada log. Coba embed/extract dulu.</div>
+@else
 <div class="mt-5 overflow-x-auto rounded-[1.75rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-none">
     <table class="w-full min-w-[760px] whitespace-nowrap text-sm">
         <thead class="bg-slate-100 text-left text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
@@ -58,7 +63,7 @@
             </tr>
         </thead>
         <tbody>
-        @forelse ($logs as $log)
+        @foreach ($logs as $log)
             <tr class="border-t border-slate-200 dark:border-slate-800">
                 <td class="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">{{ optional($log->created_at)->format('d M Y H:i') }}</td>
                 <td class="px-4 py-3 capitalize">{{ $log->operation }}</td>
@@ -69,12 +74,11 @@
                 <td class="px-4 py-3">{{ $log->process_time_ms }} ms</td>
                 <td class="px-4 py-3"><span @class(['inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium', 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300' => $log->status !== 'rejected', 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300' => $log->status === 'rejected'])>{{ $log->status }}</span></td>
             </tr>
-        @empty
-            <tr><td colspan="8" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">Belum ada log. Coba embed/extract dulu.</td></tr>
-        @endforelse
+        @endforeach
         </tbody>
     </table>
 </div>
+@endif
 <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
     <span>Menampilkan {{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }} dari {{ $logs->total() }} log</span>
     <span class="stego-pagination">{{ $logs->links() }}</span>

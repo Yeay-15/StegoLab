@@ -11,6 +11,10 @@
 }
 
 @layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
     :root {
         color-scheme: light;
     }
@@ -26,14 +30,6 @@
 }
 
 @layer components {
-    /* Horizontal nav scrolls on narrow/tablet widths instead of crowding. */
-    .nav-scroll {
-        scrollbar-width: none;
-    }
-    .nav-scroll::-webkit-scrollbar {
-        display: none;
-    }
-
     /* Laravel pagination: keep readable in both themes. */
     .stego-pagination nav a,
     .stego-pagination nav span {

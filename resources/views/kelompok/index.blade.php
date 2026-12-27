@@ -2,9 +2,8 @@
 @section('content')
 <div class="space-y-12">
     <section class="text-center">
-        <h1 class="flex items-center justify-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            <x-icon name="users" class="h-6 w-6 shrink-0 text-indigo-600 dark:text-indigo-400" />
-            Kelompok 5 - Kriptografi dan Steganografi
+        <h1 class="text-center text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
+            <x-icon name="users" class="mr-2 inline-block h-7 w-7 shrink-0 align-[-0.18em] text-indigo-600 dark:text-indigo-400" />Kelompok 5 - Kriptografi dan Steganografi
         </h1>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Kelas A1 · Teknik Informatika · Universitas Malikussaleh</p>
     </section>
