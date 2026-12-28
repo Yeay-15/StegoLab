@@ -35,7 +35,7 @@
         </div>
     </section>
 
-    <section id="jurnal" class="scroll-mt-28" x-data="{ viewerOpen: false, viewerUrl: '', viewerTitle: '' }">
+    <section id="jurnal" class="scroll-mt-28" x-data="{ viewerOpen: false, viewerUrl: '', viewerDirectUrl: '', viewerTitle: '', viewerLoading: false, viewerError: '', async openViewer(url, title) { if (this.viewerLoading) { return; } this.viewerDirectUrl = url; this.viewerTitle = title; this.viewerOpen = true; this.viewerLoading = true; this.viewerError = ''; this.viewerUrl = ''; try { const res = await fetch(url, { headers: { 'Accept': 'application/pdf' } }); if (!res.ok) { throw new Error('http ' + res.status); } const blob = await res.blob(); this.viewerUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' })); } catch (e) { this.viewerError = 'Pratinjau PDF tidak dapat dimuat. Gunakan tombol Buka di tab baru.'; } finally { this.viewerLoading = false; } }, closeViewer() { this.viewerOpen = false; if (this.viewerUrl && this.viewerUrl.startsWith('blob:')) { URL.revokeObjectURL(this.viewerUrl); } this.viewerUrl = ''; } }">
         <h2 class="text-lg font-bold">Arsip Jurnal</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Tiga jurnal yang menjadi dasar 12 metode StegoLab, beserta berkas PDF-nya.</p>
 
@@ -62,7 +62,7 @@
 
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         @if ($journal['available'])
-                            <button type="button" @click="viewerUrl = '{{ route('kelompok.jurnal.view', $journal['slug']) }}'; viewerTitle = '{{ addslashes($journal['title']) }}'; viewerOpen = true" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:shadow-none dark:hover:border-slate-600 dark:hover:bg-slate-700/70"><x-icon name="book-open" class="h-4 w-4 shrink-0" /> Lihat PDF</button>
+                            <button type="button" @click="openViewer('/kelompok/jurnal/{{ $journal['slug'] }}/view', '{{ addslashes($journal['title']) }}')" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:shadow-none dark:hover:border-slate-600 dark:hover:bg-slate-700/70"><x-icon name="book-open" class="h-4 w-4 shrink-0" /> Lihat PDF</button>
                             <a href="{{ route('kelompok.jurnal.download', $journal['slug']) }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"><x-icon name="arrow-down-tray" class="h-4 w-4 shrink-0" /> Download PDF</a>
                         @else
                             <span class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-500" aria-disabled="true"><x-icon name="arrow-down-tray" class="h-4 w-4 shrink-0" /> Download PDF</span>
@@ -73,15 +73,20 @@
             @endforeach
         </div>
 
-        <div x-show="viewerOpen" x-cloak @keydown.escape.window="viewerOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-            <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" @click="viewerOpen = false"></div>
+        <div x-show="viewerOpen" x-cloak @keydown.escape.window="closeViewer()" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" @click="closeViewer()"></div>
             <div x-show="viewerOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="relative flex h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
                 <div class="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                     <h3 class="min-w-0 flex-1 truncate text-sm font-semibold" x-text="viewerTitle"></h3>
-                    <a :href="viewerUrl" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">Buka di tab baru <x-icon name="arrow-right" class="h-4 w-4 shrink-0" /></a>
-                    <button type="button" @click="viewerOpen = false" aria-label="Tutup pratinjau PDF" class="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"><x-icon name="x" class="h-5 w-5" /></button>
+                    <a :href="viewerDirectUrl" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">Buka di tab baru <x-icon name="arrow-right" class="h-4 w-4 shrink-0" /></a>
+                    <button type="button" @click="closeViewer()" aria-label="Tutup pratinjau PDF" class="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"><x-icon name="x" class="h-5 w-5" /></button>
                 </div>
-                <template x-if="viewerOpen">
+                <div x-show="viewerLoading" class="flex min-h-0 flex-1 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                    <svg class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path></svg>
+                    <span>Memuat PDF...</span>
+                </div>
+                <div x-show="viewerError" x-cloak class="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-sm text-rose-700 dark:text-rose-300" x-text="viewerError"></div>
+                <template x-if="viewerOpen && viewerUrl">
                     <iframe :src="viewerUrl" title="Pratinjau PDF jurnal" class="min-h-0 flex-1 w-full bg-slate-100 dark:bg-slate-950"></iframe>
                 </template>
             </div>

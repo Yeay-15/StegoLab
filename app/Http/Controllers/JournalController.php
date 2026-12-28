@@ -60,6 +60,8 @@ class JournalController extends Controller
 
         $response = response()->file(Storage::disk('journals')->path($journal['file']), [
             'Content-Type' => 'application/pdf',
+            'X-Frame-Options' => 'SAMEORIGIN',
+            'Content-Security-Policy' => "frame-ancestors 'self'",
         ]);
         $response->setContentDisposition('inline', $journal['file']);
 
